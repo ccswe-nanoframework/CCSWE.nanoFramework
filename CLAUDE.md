@@ -2,15 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Commit Guidelines
-
-- Do not include `Co-Authored-By` or any AI attribution in commit messages.
-- When staging for a commit, use `git add -A` but flag any changes that appear
-  unrelated to the current task and ask whether to include them.
-  
 ## What This Is
 
-A collection of .NET nanoFramework libraries targeting embedded/IoT devices (ESP32, STM32, etc.). nanoFramework is a lightweight .NET implementation with significant constraints vs. full .NET — limited reflection, restricted async/await, manual thread management, and tight memory budgets.
+A collection of .NET nanoFramework libraries targeting embedded/IoT devices (ESP32, STM32, etc.). Platform limits, packages and CI: the `nanoframework` plugin's rules and `nanoframework:deps`. Keep allocations low: prefer the stack.
 
 ## Build & Test Commands
 
@@ -55,13 +49,6 @@ samples/- Sample applications showing real device usage
 
 ## Architecture & Key Patterns
 
-### Platform Constraints
-- **No Task-based async** in core paths — uses manual `Thread` and `ThreadPool` management
-- **Lock-based synchronization** instead of `ReaderWriterLockSlim` (not available in nanoFramework)
-- **Limited reflection** — avoid patterns that depend on runtime type discovery
-- **Memory-first design** — prefer stack allocation, avoid unnecessary allocations
-- **No generics** — `Nullable<T>` (i.e., `int?`, `bool?`, etc.) is not available; use sentinel values (e.g., `0` or `-1`) or a separate boolean flag instead
-
 ### Hosting Model
 `DeviceHost`/`DeviceHostBuilder` (in `CCSWE.nanoFramework.Hosting`) mirrors ASP.NET Core's `IHost`/`IHostBuilder`. Services are registered via extension methods and resolved through `IServiceProvider`. This is the entry point pattern for applications consuming these libraries.
 
@@ -88,14 +75,12 @@ Uses `Microsoft.Extensions.DependencyInjection`. Each library exposes bootstrapp
 
 ## Versioning & Packaging
 
-- **Nerdbank.GitVersioning** drives version numbers from `version.json` — do not manually set version properties in `.nfproj` files
 - Each library has a corresponding `.nuspec` for NuGet packaging
 - Public release branches are defined by `version.json` `publicReleaseRefSpec`
-- Keep `.nuspec` dependency versions in sync with `packages.config` — whenever a package version is updated in `packages.config`, the corresponding `.nuspec` `<dependency>` must be updated to match
 
 ## Project File Format
 
-Projects use the nanoFramework project type GUID `{11A8DD76-328B-46DF-9F39-F559912D0360}` and `.nfproj` extension. These are MSBuild projects requiring the nanoFramework MSBuild extension. Do not convert them to SDK-style `.csproj`.
+Projects use the nanoFramework project type GUID `{11A8DD76-328B-46DF-9F39-F559912D0360}` and `.nfproj` extension. These are MSBuild projects requiring the nanoFramework MSBuild extension.
 
 ## Code Style
 
@@ -117,5 +102,4 @@ All public API members (classes, methods, properties, fields, enums and their va
 
 Uses `nanoFramework.TestFramework`. Follow these conventions:
 
-- Use `Assert.AreEqual` not `Assert.Equal` (the latter is obsolete)
 - Do not add "Arrange / Act / Assert" comments in tests
